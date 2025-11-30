@@ -1,0 +1,169 @@
+openapi: 3.0.0
+info:
+  title: Module 1 Content Generation Process API
+  version: 1.0.0
+  description: API for managing the process of AI-driven content generation, review, and integration for Module 1.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development server
+paths:
+  /generate-module1-content-draft:
+    post:
+      summary: Generate an initial draft for a Module 1 content section.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content_spec_id
+              properties:
+                content_spec_id:
+                  type: string
+                  description: ID of the Content Specification to use (e.g., 'ros2-basics-intro-spec').
+                  example: ros2-basics-intro-spec
+                ai_agent_config_id:
+                  type: string
+                  description: Optional ID of the AI Agent Configuration to use.
+                  example: gemini-pro-default
+      responses:
+        '200':
+          description: Content draft successfully generated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  draft_id:
+                    type: string
+                    description: ID of the newly created Content Draft.
+                  content_path:
+                    type: string
+                    description: Relative path to the generated draft Markdown file.
+        '400':
+          description: Invalid request parameters or content specification not found.
+        '500':
+          description: Internal server error during content generation.
+
+  /submit-module1-review-feedback:
+    post:
+      summary: Submit human review feedback for a Module 1 content draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - draft_id
+                - reviewer_id
+                - comments
+              properties:
+                draft_id:
+                  type: string
+                  description: ID of the Content Draft being reviewed.
+                  example: draft-ros2-basics-intro-v1
+                reviewer_id:
+                  type: string
+                  description: Identifier of the human reviewer.
+                  example: human-reviewer-1
+                comments:
+                  type: string
+                  description: Detailed textual feedback from the reviewer.
+                  example: "The explanation for ROS 2 topics needs more clarity and a practical example for humanoid joints."
+                suggestions:
+                  type: array
+                  items:
+                    type: string
+                  description: Specific suggestions for improvement.
+                  example: ["Add a diagram for ROS graph", "Include a code snippet for joint state topic."]
+                status:
+                  type: string
+                  enum: [approved, rejected, needs_rework]
+                  default: needs_rework
+                  description: Overall status of the review.
+      responses:
+        '200':
+          description: Feedback successfully submitted.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feedback_id:
+                    type: string
+                    description: ID of the submitted review feedback.
+        '400':
+          description: Invalid request parameters or draft not found.
+        '500':
+          description: Internal server error.
+
+  /approve-module1-content:
+    post:
+      summary: Approve a content draft, marking it as ready for Docusaurus integration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - draft_id
+                - reviewer_id
+              properties:
+                draft_id:
+                  type: string
+                  description: ID of the Content Draft to approve.
+                  example: draft-ros2-basics-intro-v1
+                reviewer_id:
+                  type: string
+                  description: Identifier of the human reviewer approving the content.
+                  example: human-reviewer-1
+                version:
+                  type: string
+                  description: Semantic version for the approved content.
+                  example: 1.0.0
+      responses:
+        '200':
+          description: Content successfully approved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  approved_content_id:
+                    type: string
+                    description: ID of the newly created Approved Content.
+                  content_path:
+                    type: string
+                    description: Relative path to the approved Markdown file.
+        '400':
+          description: Invalid request parameters or draft not found/not ready for approval.
+        '500':
+          description: Internal server error.
+
+  /list-module1-content-specs:
+    get:
+      summary: List all content specifications for Module 1.
+      responses:
+        '200':
+          description: A list of Module 1 content specifications.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  specs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: ID of the content specification.
+                        topic:
+                          type: string
+                          description: Main topic of the specification.
+        '500':
+          description: Internal server error.
